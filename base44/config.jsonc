@@ -1,0 +1,42 @@
+{
+  "$schema": "https://base44.app/schema/config.json",
+  "appId": "69cf2a2bb1c251e1ee731876",
+  "setupRef": "base44/setup-c22ba722",
+  "name": "AZANIA BOS/H - Business Operating System & Health",
+  "version": "1.0.0",
+  "description": "Unified Base44 Business Operating System and Healthcare link merged with FAM HUB Marketplace & CommerceOS",
+  "portalUrl": "https://azania-health-link.base44.app",
+  "superagentUrl": "https://app.base44.com/superagent/69dd41a78aefb0d3fe561762",
+  "site": {
+    "outputDirectory": "dist",
+    "serveCommand": "npm run dev",
+    "buildCommand": "npm run build"
+  },
+  "entities": {
+    "clinics": {
+      "table": "hpcsa_clinics",
+      "syncEnabled": true
+    },
+    "consultations": {
+      "table": "medical_consultations",
+      "syncEnabled": true
+    },
+    "prescriptions": {
+      "table": "bosh_prescriptions",
+      "syncEnabled": true
+    },
+    "marketplaceOrders": {
+      "table": "marketplace_orders",
+      "syncEnabled": true
+    },
+    "sheleniTransactions": {
+      "table": "sheleni_ledger",
+      "syncEnabled": true
+    }
+  },
+  "integrations": {
+    "githubPullRequest": "https://github.com/sandinkebz/python-code-buddy/pull/1",
+    "branch": "base44/setup-c22ba722",
+    "targetRepository": "sandinkebz/python-code-buddy"
+  }
+}

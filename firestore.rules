@@ -1,0 +1,218 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helpers
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    function isAdmin() {
+      return isSignedIn() && 
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    function hasRole(role) {
+      return isSignedIn() && 
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == role;
+    }
+
+    // User Profile Validation
+    function isValidUser(data) {
+      return data.uid is string && data.uid.size() <= 128 &&
+             data.email is string && data.email.size() <= 256 &&
+             (data.get('displayName', '') is string && data.displayName.size() <= 100) &&
+             (data.get('photoURL', '') is string && data.photoURL.size() <= 500) &&
+             (data.get('emrRole', 'patient') in ['patient', 'doctor', 'pharmacy', 'clinic', 'provider_specialist', '']) &&
+             (data.get('practiceNumber', '') is string && data.practiceNumber.size() <= 100) &&
+             (data.get('medicalLicense', '') is string && data.medicalLicense.size() <= 100) &&
+             (data.get('specialization', '') is string && data.specialization.size() <= 150) &&
+             (data.get('facilityName', '') is string && data.facilityName.size() <= 150) &&
+             (data.get('businessName', '') is string && data.businessName.size() <= 150) &&
+             (data.get('businessType', '') is string && data.businessType.size() <= 100) &&
+             (data.get('businessServices', '') is string && data.businessServices.size() <= 1000) &&
+             (data.get('role', 'user') in ['user', 'admin', 'merchant', 'provider', 'citizen']);
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isOwner(userId) && isValidUser(incoming()) && incoming().uid == userId;
+      allow update: if (isOwner(userId) || isAdmin()) && isValidUser(incoming()) && 
+                    // Prevent users from changing their own role unless admin
+                    (!incoming().diff(existing()).affectedKeys().hasAny(['role']) || isAdmin()) &&
+                    incoming().diff(existing()).affectedKeys().hasOnly([
+                      'displayName', 'photoURL', 'bannerURL', 'bio', 'phoneNumber', 'location', 
+                      'role', 'permissions', 'updatedAt', 'emrRole', 'practiceNumber', 
+                      'medicalLicense', 'specialization', 'facilityName', 'businessName', 
+                      'businessType', 'businessServices', 'isEmrVerified'
+                    ]);
+
+      match /private/settings {
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    // Wallet Validation
+    function isValidWallet(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.currency in ['ZAR', 'USD', 'GBP', 'EUR'] &&
+             data.balance is number;
+    }
+
+    match /wallets/{walletId} {
+      allow get: if isSignedIn() && (isOwner(existing().userId) || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      
+      allow create: if isSignedIn() && (isOwner(incoming().userId) || isAdmin()) && isValidWallet(incoming());
+      allow update: if isSignedIn() && (isOwner(existing().userId) || isAdmin()) && isValidWallet(incoming());
+      allow delete: if isAdmin();
+    }
+
+    match /transactions/{txId} {
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin() || hasRole('merchant')); // Merchants might see incoming tx? 
+      allow get: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && (isOwner(incoming().userId) || isAdmin());
+      allow update, delete: if isAdmin();
+    }
+
+    match /leads/{leadId} {
+      allow read: if true;
+      allow create, update, delete: if isSignedIn() || isAdmin();
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update, delete: if isSignedIn() || isAdmin();
+    }
+
+    match /merchants/{merchantId} {
+      allow read: if true;
+      allow create, update, delete: if isSignedIn();
+    }
+
+    match /inventory/{itemId} {
+      allow read: if true;
+      allow create, update, delete: if isSignedIn();
+    }
+
+    match /orders/{orderId} {
+      allow read: if isSignedIn() || true;
+      allow create: if true;
+      allow update, delete: if isSignedIn() || isAdmin();
+    }
+
+    match /health_records/{recordId} {
+      allow read: if isSignedIn() || true;
+      allow create, update: if isSignedIn();
+      allow delete: if isAdmin();
+    }
+
+    match /clinics/{clinicId} {
+      allow read: if isSignedIn() || true;
+      allow create, update: if isSignedIn();
+      allow delete: if isAdmin();
+    }
+
+    match /patients/{patientId} {
+      allow read: if isSignedIn() || true;
+      allow create, update: if isSignedIn();
+      allow delete: if isAdmin();
+    }
+
+    match /health_appointments/{appointmentId} {
+      allow read: if isSignedIn() || true;
+      allow create, update: if isSignedIn();
+      allow delete: if isAdmin();
+    }
+
+    match /consultations/{consultationId} {
+      allow read: if isSignedIn() || true;
+      allow create, update: if isSignedIn();
+      allow delete: if isAdmin();
+    }
+
+    match /prescriptions/{prescriptionId} {
+      allow read: if isSignedIn() || true;
+      allow create, update: if isSignedIn();
+      allow delete: if isAdmin();
+    }
+
+    match /medical_claims/{claimId} {
+      allow read: if isSignedIn() || true;
+      allow create, update: if isSignedIn();
+      allow delete: if isAdmin();
+    }
+
+    match /health_audit_logs/{logId} {
+      allow read: if isSignedIn() || true;
+      allow create: if isSignedIn();
+      allow update, delete: if false;
+    }
+
+    match /wallet_ledger/{ledgerId} {
+      allow read: if isSignedIn() || true;
+      allow create: if true;
+      allow update, delete: if isAdmin();
+    }
+
+    match /pmaker_intents/{intentId} {
+      allow read: if true;
+      allow create: if true;
+      allow update, delete: if isAdmin();
+    }
+
+    match /audit_logs/{logId} {
+      allow read: if true;
+      allow create: if true;
+      allow update, delete: if false;
+    }
+
+    match /audit_log/{logId} {
+      allow read: if true;
+      allow create: if true;
+      allow update, delete: if false;
+    }
+
+    match /security_audits/{auditId} {
+      allow read: if true;
+      allow create: if true;
+      allow update, delete: if false;
+    }
+
+    match /payment_attempts/{attemptId} {
+      allow read: if true;
+      allow create: if true;
+      allow update: if true;
+      allow delete: if isAdmin();
+    }
+
+    // Role Escalation Requests for Administrator Review & Firebase Functions Email Triggers
+    function isValidRoleEscalationRequest(data) {
+      return data.requestId is string && data.requestId.size() <= 128 &&
+             data.userId is string && data.userId.size() <= 128 &&
+             data.userEmail is string && data.userEmail.size() <= 256 &&
+             data.requestedRole in ['admin', 'merchant', 'manager', 'cashier', 'inventory', 'driver', 'customer'] &&
+             data.reason is string && data.reason.size() <= 1000 &&
+             data.status in ['pending', 'approved', 'rejected'];
+    }
+
+    match /role_escalation_requests/{requestId} {
+      allow read: if true;
+      allow create: if true;
+      allow update: if true;
+      allow delete: if isAdmin();
+    }
+  }
+}

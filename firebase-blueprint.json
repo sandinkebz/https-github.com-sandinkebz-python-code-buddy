@@ -1,0 +1,438 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User account information and system role",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "bannerURL": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "bio": { "type": "string" },
+        "location": { "type": "string" },
+        "role": { "type": "string", "enum": ["user", "admin", "merchant", "provider", "citizen"] },
+        "emrRole": { "type": "string", "enum": ["patient", "doctor", "pharmacy", "clinic", "provider_specialist"] },
+        "practiceNumber": { "type": "string" },
+        "medicalLicense": { "type": "string" },
+        "specialization": { "type": "string" },
+        "facilityName": { "type": "string" },
+        "businessName": { "type": "string" },
+        "businessType": { "type": "string" },
+        "businessServices": { "type": "string" },
+        "isEmrVerified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email"]
+    },
+    "UserSettings": {
+      "title": "Private User Settings",
+      "description": "Secure settings like PIN hash",
+      "type": "object",
+      "properties": {
+        "pinHash": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Merchant": {
+      "title": "Merchant Profile",
+      "description": "Ecosystem local businesses and clinics profile details",
+      "type": "object",
+      "properties": {
+        "merchantId": { "type": "string" },
+        "businessName": { "type": "string" },
+        "slug": { "type": "string" },
+        "category": { "type": "string" },
+        "bio": { "type": "string" },
+        "services": { "type": "string" },
+        "address": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string" },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "integer" },
+        "seoTitle": { "type": "string" },
+        "seoDescription": { "type": "string" },
+        "schemaJsonLd": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["active", "suspended", "pending"] }
+      },
+      "required": ["merchantId", "businessName", "slug", "ownerUid"]
+    },
+    "InventoryItem": {
+      "title": "Inventory Listing",
+      "description": "Stock of goods, medications, or booking services offered by merchants",
+      "type": "object",
+      "properties": {
+        "itemId": { "type": "string" },
+        "merchantId": { "type": "string" },
+        "name": { "type": "string" },
+        "priceZAR": { "type": "number" },
+        "category": { "type": "string" },
+        "availability": { "type": "string", "enum": ["Stock", "Out of Stock", "Pre-order"] },
+        "description": { "type": "string" },
+        "quantity": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["itemId", "merchantId", "name", "priceZAR"]
+    },
+    "Order": {
+      "title": "Ecommerce Transaction Order",
+      "description": "Recorded customer order with split automated commission settlement details",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string" },
+        "buyerUid": { "type": "string" },
+        "merchantId": { "type": "string" },
+        "items": { "type": "array", "items": { "type": "object" } },
+        "totalZAR": { "type": "number" },
+        "commissionZAR": { "type": "number" },
+        "merchantPayoutZAR": { "type": "number" },
+        "commissionRate": { "type": "number" },
+        "paymentProvider": { "type": "string", "enum": ["PayFast", "Google Pay", "Google Wallet"] },
+        "status": { "type": "string", "enum": ["pending", "completed", "refunded"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "buyerUid", "merchantId", "totalZAR", "commissionZAR", "merchantPayoutZAR", "createdAt"]
+    },
+    "HealthRecord": {
+      "title": "Health Clinical Reference",
+      "description": "Electronic Medical Record referencing consult history, diagnoses, and scripts",
+      "type": "object",
+      "properties": {
+        "recordId": { "type": "string" },
+        "patientUid": { "type": "string" },
+        "patientName": { "type": "string" },
+        "doctorUid": { "type": "string" },
+        "doctorName": { "type": "string" },
+        "diagnosis": { "type": "string" },
+        "findings": { "type": "string" },
+        "prescriptions": { "type": "array", "items": { "type": "string" } },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recordId", "patientUid", "doctorUid", "timestamp"]
+    },
+    "WalletLedgerEntry": {
+      "title": "Wallet Ledger Entry",
+      "description": "Highly precise double-entry financial transaction record for splitting payouts",
+      "type": "object",
+      "properties": {
+        "ledgerId": { "type": "string" },
+        "userUid": { "type": "string" },
+        "type": { "type": "string", "enum": ["deposit", "transfer", "purchase", "payout_settlement", "platform_commission"] },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "enum": ["ZAR", "USD", "GBP", "EUR"] },
+        "referenceId": { "type": "string" },
+        "label": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ledgerId", "userUid", "type", "amount", "currency", "timestamp"]
+    },
+    "PmakerIntent": {
+      "title": "Superagent AI Routed Intent",
+      "description": "Persistent record of routed omnibox user prompts and classified intents",
+      "type": "object",
+      "properties": {
+        "intentId": { "type": "string" },
+        "userId": { "type": "string" },
+        "rawPrompt": { "type": "string" },
+        "agent": { "type": "string" },
+        "intent": { "type": "string" },
+        "behavior": { "type": "string" },
+        "entities": { "type": "object" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["intentId", "userId", "rawPrompt", "intent", "timestamp"]
+    },
+    "AuditLog": {
+      "title": "Immutable Security Audit Log",
+      "description": "Zero-trust compliant logging for POPIA & medical compliance audits",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string" },
+        "operatorUid": { "type": "string" },
+        "role": { "type": "string" },
+        "action": { "type": "string" },
+        "resourcePath": { "type": "string" },
+        "details": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["logId", "operatorUid", "action", "timestamp"]
+    },
+    "Clinic": {
+      "title": "Clinic",
+      "description": "Clinical facility metadata and practitioner details",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "licenseNumber": { "type": "string" },
+        "physicalAddress": { "type": "string" },
+        "contactEmail": { "type": "string", "format": "email" },
+        "practitionerRegistryId": { "type": "string" }
+      },
+      "required": ["name", "licenseNumber", "physicalAddress"]
+    },
+    "Patient": {
+      "title": "Patient",
+      "description": "Patient EMR and medical aid details",
+      "type": "object",
+      "properties": {
+        "firstName": { "type": "string" },
+        "lastName": { "type": "string" },
+        "idNumber": { "type": "string" },
+        "dateOfBirth": { "type": "string", "format": "date" },
+        "gender": { "type": "string" },
+        "medicalAidProvider": { "type": "string" },
+        "medicalAidNumber": { "type": "string" },
+        "emergencyContact": { "type": "string" },
+        "clinicId": { "type": "string" }
+      },
+      "required": ["firstName", "lastName", "idNumber", "dateOfBirth", "gender", "clinicId"]
+    },
+    "HealthAppointment": {
+      "title": "HealthAppointment",
+      "description": "Medical appointments scheduled at a clinic",
+      "type": "object",
+      "properties": {
+        "startTime": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["booked", "checked-in", "completed", "cancelled"] },
+        "providerId": { "type": "string" },
+        "notes": { "type": "string" },
+        "patientId": { "type": "string" },
+        "clinicId": { "type": "string" }
+      },
+      "required": ["startTime", "status", "providerId", "patientId", "clinicId"]
+    },
+    "Consultation": {
+      "title": "Consultation",
+      "description": "Physician clinical consultation diagnostic records",
+      "type": "object",
+      "properties": {
+        "diagnosis": { "type": "string" },
+        "treatmentPlan": { "type": "string" },
+        "clinicalNotes": { "type": "string" },
+        "aiSummary": { "type": "string" },
+        "appointmentId": { "type": "string" },
+        "patientId": { "type": "string" }
+      },
+      "required": ["diagnosis", "treatmentPlan", "clinicalNotes", "appointmentId", "patientId"]
+    },
+    "Prescription": {
+      "title": "Prescription",
+      "description": "Digital medication prescriptions linked to clinical consultations",
+      "type": "object",
+      "properties": {
+        "medicationName": { "type": "string" },
+        "dosage": { "type": "string" },
+        "instructions": { "type": "string" },
+        "repeatCount": { "type": "integer" },
+        "consultationId": { "type": "string" }
+      },
+      "required": ["medicationName", "dosage", "instructions", "consultationId"]
+    },
+    "MedicalClaim": {
+      "title": "MedicalClaim",
+      "description": "Medical aid claims submitted for consultations",
+      "type": "object",
+      "properties": {
+        "claimReference": { "type": "string" },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "submissionDate": { "type": "string", "format": "date-time" },
+        "consultationId": { "type": "string" },
+        "patientId": { "type": "string" }
+      },
+      "required": ["claimReference", "amount", "status", "consultationId", "patientId"]
+    },
+    "HealthAuditLog": {
+      "title": "HealthAuditLog",
+      "description": "Immutable medical access audit logging",
+      "type": "object",
+      "properties": {
+        "performedBy": { "type": "string" },
+        "action": { "type": "string" },
+        "resourceType": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "clinicId": { "type": "string" }
+      },
+      "required": ["performedBy", "action", "resourceType", "timestamp", "clinicId"]
+    },
+    "SecurityAudit": {
+      "title": "Biometric, Geotag & WebAuthn Security Audit Log",
+      "description": "Summary of biometric event logs, WebAuthn audits, and geotagged uploaded data records for POPIA transparency & Master Admin oversight",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string" },
+        "eventType": { "type": "string" },
+        "operatorUid": { "type": "string" },
+        "operatorEmail": { "type": "string" },
+        "operatorName": { "type": "string" },
+        "targetRole": { "type": "string" },
+        "logsSummary": { "type": "string" },
+        "logsCount": { "type": "integer" },
+        "webauthnScanState": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "geotag": {
+          "type": "object",
+          "properties": {
+            "latitude": { "type": "number" },
+            "longitude": { "type": "number" },
+            "accuracyMeters": { "type": "number" },
+            "altitude": { "type": "number" },
+            "township": { "type": "string" },
+            "locationName": { "type": "string" },
+            "country": { "type": "string" },
+            "jurisdictionZone": { "type": "string" },
+            "geofenceValid": { "type": "boolean" }
+          }
+        },
+        "uploadedData": {
+          "type": "object",
+          "properties": {
+            "fileId": { "type": "string" },
+            "fileName": { "type": "string" },
+            "fileSize": { "type": "number" },
+            "fileType": { "type": "string" },
+            "category": { "type": "string" },
+            "storagePath": { "type": "string" },
+            "fileHashSha256": { "type": "string" },
+            "uploadPurpose": { "type": "string" },
+            "legalConsentId": { "type": "string" },
+            "isEncrypted": { "type": "boolean" },
+            "encryptionStandard": { "type": "string" }
+          }
+        },
+        "popiaComplianceTag": { "type": "string" },
+        "tamperSealHash": { "type": "string" },
+        "ipAddress": { "type": "string" },
+        "userAgent": { "type": "string" },
+        "masterAdminReviewed": { "type": "boolean" }
+      },
+      "required": ["logId", "eventType", "operatorUid", "timestamp"]
+    },
+    "PaymentAttempt": {
+      "title": "Payment Attempt Audit Record",
+      "description": "WebNFC tap-to-pay transaction audit log and settlement status",
+      "type": "object",
+      "properties": {
+        "attemptId": { "type": "string" },
+        "method": { "type": "string" },
+        "serialNumber": { "type": "string" },
+        "payload": { "type": "string" },
+        "cryptoHash": { "type": "string" },
+        "amountZAR": { "type": "number" },
+        "status": { "type": "string", "enum": ["verifying", "authorized", "settled", "failed"] },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "metadata": { "type": "object" }
+      },
+      "required": ["attemptId", "method", "serialNumber", "amountZAR", "status", "timestamp"]
+    },
+    "RoleEscalationRequest": {
+      "title": "Role Escalation Request",
+      "description": "User requested role escalation with automated Firebase Functions email notification triggers for administrator review",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string" },
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string", "format": "email" },
+        "userName": { "type": "string" },
+        "currentRole": { "type": "string" },
+        "requestedRole": { "type": "string", "enum": ["admin", "merchant", "manager", "cashier", "inventory", "driver", "customer"] },
+        "reason": { "type": "string", "maxLength": 1000 },
+        "department": { "type": "string", "maxLength": 150 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "reviewedBy": { "type": "string" },
+        "reviewNotes": { "type": "string", "maxLength": 1000 },
+        "notificationSent": { "type": "boolean" },
+        "notificationEmail": { "type": "string", "format": "email" },
+        "notificationSentAt": { "type": "string", "format": "date-time" },
+        "notificationTriggerId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestId", "userId", "userEmail", "currentRole", "requestedRole", "reason", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Individual user accounts and verification details"
+    },
+    "/users/{userId}/private/settings": {
+      "schema": "UserSettings",
+      "description": "Secure, private settings for users"
+    },
+    "/merchants/{merchantId}": {
+      "schema": "Merchant",
+      "description": "Business bio and category details with customized SEO parameters"
+    },
+    "/inventory/{itemId}": {
+      "schema": "InventoryItem",
+      "description": "Public catalog items and pricing"
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Ecommerce split processing contracts"
+    },
+    "/health_records/{recordId}": {
+      "schema": "HealthRecord",
+      "description": "Patient medical diagnostic logs"
+    },
+    "/wallet_ledger/{ledgerId}": {
+      "schema": "WalletLedgerEntry",
+      "description": "Universal historical transactions"
+    },
+    "/pmaker_intents/{intentId}": {
+      "schema": "PmakerIntent",
+      "description": "Orchestrator routed transactions"
+    },
+    "/audit_logs/{logId}": {
+      "schema": "AuditLog",
+      "description": "Secured immutable event records"
+    },
+    "/security_audits/{auditId}": {
+      "schema": "SecurityAudit",
+      "description": "Persisted biometric authentication event summaries and audit logs"
+    },
+    "/clinics/{clinicId}": {
+      "schema": "Clinic",
+      "description": "Clinic facilities registered under Azania Health"
+    },
+    "/patients/{patientId}": {
+      "schema": "Patient",
+      "description": "Secure Patient records and medical aid details"
+    },
+    "/health_appointments/{appointmentId}": {
+      "schema": "HealthAppointment",
+      "description": "Schedules, bookings, and statuses for medical services"
+    },
+    "/consultations/{consultationId}": {
+      "schema": "Consultation",
+      "description": "Physician diagnostic consultation records"
+    },
+    "/prescriptions/{prescriptionId}": {
+      "schema": "Prescription",
+      "description": "Authorized clinical e-prescriptions"
+    },
+    "/medical_claims/{claimId}": {
+      "schema": "MedicalClaim",
+      "description": "Automated medical aid claims submissions"
+    },
+    "/health_audit_logs/{logId}": {
+      "schema": "HealthAuditLog",
+      "description": "Regulatory access and action audit logging"
+    },
+    "/payment_attempts/{attemptId}": {
+      "schema": "PaymentAttempt",
+      "description": "Simulated WebNFC tap-to-pay transaction attempts and audit compliance records"
+    },
+    "/role_escalation_requests/{requestId}": {
+      "schema": "RoleEscalationRequest",
+      "description": "Role escalation requests submitted by users for administrator review and triggering Firebase Cloud Functions email alerts"
+    }
+  }
+}

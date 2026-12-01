@@ -1,0 +1,11 @@
+{
+  "name": "P Maker AI & Azania Wallet",
+  "description": "Universal AI assistant, digital wallet, unified POS, CRM citizen registry, role escalation triggers via Firebase Functions, and co-operative logistics net for the Azania Digital Group commerce ecosystem.",
+  "requestFramePermissions": ["geolocation", "camera"],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API",
+    "AI Assistant",
+    "Digital Wallet",
+    "Merchant Discovery"
+  ]
+}

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7B2FF7" />
+      <stop offset="60%" stop-color="#4C1D95" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE68A" />
+      <stop offset="50%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#D97706" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000000" flood-opacity="0.35" />
+    </filter>
+  </defs>
+
+  <!-- Rounded App Icon Background -->
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+
+  <!-- Outer Golden Ring for Sheleni Coin / Sovereign Commerce -->
+  <circle cx="256" cy="256" r="180" fill="none" stroke="url(#goldGrad)" stroke-width="8" stroke-dasharray="16 8" opacity="0.85" />
+  
+  <!-- Central Emblem Shield -->
+  <g filter="url(#shadow)">
+    <!-- Shield / Core Base -->
+    <path d="M256 120 L350 170 V270 C350 335 256 390 256 390 C256 390 162 335 162 270 V170 Z" fill="#0F172A" stroke="url(#goldGrad)" stroke-width="6" />
+
+    <!-- P MAKER & AZANIA Monogram / AI Core Spark -->
+    <path d="M220 180 H272 C295 180 310 195 310 216 C310 237 295 252 272 252 H242 V320 H220 V180 Z M242 200 V232 H270 C282 232 290 226 290 216 C290 206 282 200 270 200 H242 Z" fill="#FFFFFF" />
+
+    <!-- Sparkle Accent for AI / Intelligence -->
+    <path d="M330 150 L336 164 L350 170 L336 176 L330 190 L324 176 L310 170 L324 164 Z" fill="url(#goldGrad)" />
+    <path d="M182 310 L186 320 L196 324 L186 328 L182 338 L178 328 L168 324 L178 320 Z" fill="#10B981" />
+  </g>
+</svg>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script>
+      // Intercept and cleanly handle Vite HMR WebSocket in Cloud Run iframe environment
+      (function() {
+        try {
+          const OrigWebSocket = window.WebSocket;
+          if (OrigWebSocket) {
+            window.WebSocket = function(url, protocols) {
+              const urlStr = String(url || '');
+              const protoStr = String(protocols || '');
+              if (protoStr.includes('vite-hmr') || (urlStr.includes('token=') && urlStr.includes('vite')) || urlStr.includes('vite')) {
+                // Return silent mock WebSocket in OPEN state (1).
+                // HMR is disabled in this environment (DISABLE_HMR=true).
+                // Emitting open and never emitting close prevents Vite client from throwing "WebSocket closed without opened."
+                const listeners = {
+                  open: [],
+                  message: [],
+                  close: [],
+                  error: []
+                };
+
+                const dummyWs = {
+                  readyState: 1, // OPEN
+                  OPEN: 1,
+                  CLOSED: 3,
+                  CONNECTING: 0,
+                  CLOSING: 2,
+                  onopen: null,
+                  onmessage: null,
+                  onclose: null,
+                  onerror: null,
+                  addEventListener: function(evt, cb) {
+                    if (typeof cb === 'function') {
+                      if (listeners[evt]) listeners[evt].push(cb);
+                      if (evt === 'open') {
+                        setTimeout(function() {
+                          try {
+                            cb({ type: 'open' });
+                            if (dummyWs.onopen) dummyWs.onopen({ type: 'open' });
+                          } catch (e) {}
+                        }, 0);
+                      }
+                    }
+                  },
+                  removeEventListener: function(evt, cb) {
+                    if (listeners[evt]) {
+                      listeners[evt] = listeners[evt].filter(function(fn) { return fn !== cb; });
+                    }
+                  },
+                  send: function() {},
+                  close: function() {
+                    dummyWs.readyState = 3;
+                  }
+                };
+                return dummyWs;
+              }
+              return new OrigWebSocket(url, protocols);
+            };
+            window.WebSocket.prototype = OrigWebSocket.prototype;
+            window.WebSocket.OPEN = OrigWebSocket.OPEN;
+            window.WebSocket.CLOSED = OrigWebSocket.CLOSED;
+            window.WebSocket.CONNECTING = OrigWebSocket.CONNECTING;
+            window.WebSocket.CLOSING = OrigWebSocket.CLOSING;
+          }
+        } catch (e) {}
+
+        // Global error handler to suppress stray WebSocket or Vite client disconnection notifications
+        window.addEventListener('error', function(event) {
+          const msg = (event && (event.message || event.filename || '')) || '';
+          if (msg.includes('WebSocket') || msg.includes('@vite/client') || msg.includes('vite-hmr')) {
+            if (event.preventDefault) event.preventDefault();
+            if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+            return true;
+          }
+        }, true);
+
+        window.addEventListener('unhandledrejection', function(event) {
+          if (event && event.reason) {
+            const reasonMsg = typeof event.reason === 'string' ? event.reason : (event.reason.message || '');
+            if (reasonMsg.includes('WebSocket') || reasonMsg.includes('@vite/client') || reasonMsg.includes('vite-hmr')) {
+              if (event.preventDefault) event.preventDefault();
+              if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+            }
+          }
+        }, true);
+
+        // Filter out any stray HMR WebSocket closed messages in console.error
+        const origConsoleError = console.error;
+        console.error = function(...args) {
+          if (args[0]) {
+            const msg = typeof args[0] === 'string' ? args[0] : (args[0].message || '');
+            if (msg.includes('WebSocket') || msg.includes('[@vite/client]') || msg.includes('vite-hmr')) {
+              return;
+            }
+          }
+          origConsoleError.apply(console, args);
+        };
+      })();
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#090d16" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="FAMHUB" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>P Maker AI & Azania Wallet</title>
+    <meta name="description" content="Universal AI assistant, digital wallet, unified POS, CRM citizen registry, role escalation triggers via Firebase Functions, and co-operative logistics net for the Azania Digital Group commerce ecosystem." />
+    <meta property="og:title" content="P Maker AI & Azania Wallet" />
+    <meta property="og:description" content="Universal AI assistant, digital wallet, unified POS, CRM citizen registry, role escalation triggers via Firebase Functions, and co-operative logistics net for the Azania Digital Group commerce ecosystem." />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
